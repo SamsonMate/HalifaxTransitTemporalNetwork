@@ -1,0 +1,28 @@
+[Unit]
+Description=Halifax Transit GTFS-Realtime collector
+Wants=network-online.target time-sync.target
+After=network-online.target time-sync.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=halifax
+Group=halifax
+ExecStart=/opt/halifax/venv/bin/python -m collector run --config /etc/halifax/collector.toml
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=90
+Environment=PYTHONUNBUFFERED=1
+# On a 1 GiB VM, make the kernel pick azcopy over the collector if memory runs out.
+OOMScoreAdjust=-500
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# Must match archive_root in collector.toml.
+ReadWritePaths=/data/archive
+
+[Install]
+WantedBy=multi-user.target

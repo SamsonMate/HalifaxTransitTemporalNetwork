@@ -1,0 +1,33 @@
+[Unit]
+Description=Upload finished Halifax Transit archive days to Azure Blob Storage
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=halifax
+Group=halifax
+ExecStart=/opt/halifax/venv/bin/python -m collector upload --config /etc/halifax/collector.toml
+TimeoutStartSec=5h
+Environment=PYTHONUNBUFFERED=1
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+# Managed identity login; no secrets on disk. For a user-assigned identity also set
+# Environment=AZCOPY_MSI_CLIENT_ID=<client id>
+Environment=AZCOPY_AUTO_LOGIN_TYPE=MSI
+StateDirectory=halifax
+Environment=HOME=/var/lib/halifax
+Environment=AZCOPY_LOG_LOCATION=/var/lib/halifax/azcopy/logs
+Environment=AZCOPY_JOB_PLAN_LOCATION=/var/lib/halifax/azcopy/plans
+# Keep azcopy small on a 1 GiB B1s so the collector is never starved.
+Environment=AZCOPY_BUFFER_GB=0.25
+Environment=AZCOPY_CONCURRENCY_VALUE=8
+Nice=10
+IOSchedulingClass=idle
+CPUWeight=20
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# Must match archive_root in collector.toml.
+ReadWritePaths=/data/archive

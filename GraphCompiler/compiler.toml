@@ -1,0 +1,9 @@
+# Halifax Transit temporal network compiler configuration.
+# On Windows, point the two roots at your local copies (forward slashes work), or pass --config.
+
+parsed_root  = "/home/samson/School/ComplexNetworks/Project/Data/parsed"
+network_root = "/home/samson/School/ComplexNetworks/Project/Data/network"
+start_date   = "2026-10-21"
+timezone     = "America/Halifax"
+holidays     = ["2026-11-11"]   # Remembrance Day
+extreme_weight_s = 1800

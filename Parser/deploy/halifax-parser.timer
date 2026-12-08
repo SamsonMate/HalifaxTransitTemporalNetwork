@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly Halifax Transit parse at 05:00 local (before the 06:00 upload)
+
+[Timer]
+OnCalendar=*-*-* 05:00:00 America/Halifax
+Persistent=true
+Unit=halifax-parser.service
+
+[Install]
+WantedBy=timers.target

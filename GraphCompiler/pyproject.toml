@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "transitnet"
+version = "1.0.0"
+description = "Compiles the Halifax Transit parser's daily CSVs into a directed temporal multigraph (Parquet link stream) with a NetworkX loader"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "pyarrow>=14",
+    "networkx>=3.0",
+    "tzdata",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools]
+packages = ["transitnet"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

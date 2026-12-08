@@ -1,0 +1,29 @@
+# /etc/halifax/collector.toml  (install mode 0640, owner root:halifax: the healthcheck URL is a secret)
+archive_root = "/data/archive"
+timezone = "America/Halifax"
+user_agent = "halifax-transit-delay-research/1.0"
+
+[feeds.vehicles]
+url = "https://gtfs.halifax.ca/realtime/Vehicle/VehiclePositions.pb"
+interval_s = 15
+
+[feeds.tripupdates]
+url = "https://gtfs.halifax.ca/realtime/TripUpdate/TripUpdates.pb"
+interval_s = 45
+
+[feeds.alerts]
+url = "https://gtfs.halifax.ca/realtime/Alert/Alerts.pb"
+interval_s = 45
+
+[static]
+url = "https://gtfs.halifax.ca/static/google_transit.zip"
+check_at = "03:30"
+
+[monitor]
+healthcheck_url = ""   # https://hc-ping.com/<uuid>; empty disables pinging
+period_s = 300
+min_free_gb = 2
+
+[upload]
+container_url = ""     # https://<account>.blob.core.windows.net/<container>
+retention_days = 7

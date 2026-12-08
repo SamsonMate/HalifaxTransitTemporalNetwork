@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "halifax-collector"
+version = "1.0.0"
+description = "Archives Halifax Transit GTFS-Realtime feeds and static GTFS"
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.31",
+    "gtfs-realtime-bindings>=3.0.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools]
+packages = ["collector"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,29 @@
+[Unit]
+Description=Parse finished Halifax Transit archive days into passages and edges
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=halifax
+Group=halifax
+ExecStart=/opt/halifax-parser/venv/bin/python -m parser run --pending --archive /data/archive --config /etc/halifax/parser.toml
+# Runs after every exit. Pings <url>/fail only when the parser itself could not:
+# killed for exceeding MemoryMax (oom-kill), TimeoutStartSec (timeout), or a signal.
+# systemd passes the outcome in $SERVICE_RESULT.
+ExecStopPost=/opt/halifax-parser/venv/bin/python -m parser notify-fail --config /etc/halifax/parser.toml
+TimeoutStartSec=2h
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+
+# Never starve the collector: the kernel kills only this unit above 1200M.
+MemoryMax=1200M
+Nice=10
+IOSchedulingClass=idle
+CPUWeight=20
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/data/archive

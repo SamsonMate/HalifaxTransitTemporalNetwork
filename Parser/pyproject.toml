@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "halifax-parser"
+version = "1.0.0"
+description = "Parses archived Halifax Transit GTFS-Realtime snapshots into stop passages, delays and a temporal edge list"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "gtfs-realtime-bindings>=3.0.0",
+    "requests>=2.31",
+    "tzdata",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools]
+packages = ["parser"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

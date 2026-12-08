@@ -1,0 +1,5 @@
+# Raw/derived data is ~16 GB (files >100 MB), too big for GitHub; only the small static GTFS zip is kept.
+Data/*
+!Data/static/
+# Collector runtime output
+Scrapper/archive/

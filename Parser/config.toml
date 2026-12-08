@@ -1,0 +1,39 @@
+# Halifax Transit delay parser configuration.
+# On the VM: /etc/halifax/parser.toml (mode 0640, root:halifax; the healthcheck URL is a secret).
+
+[projection]            # equirectangular, metres
+lat0 = 44.65
+lon0 = -63.6
+
+[match]
+fix_radius_m = 150      # fix candidates
+stop_radius_m = 100     # stop candidates
+max_candidates = 4
+back_tol_m = 30         # allowed backward move between kept fixes
+vmax_mps = 30           # speed limit for allowed moves
+slack_m = 50
+skip_cost_m = 150       # = fix_radius_m, so a valid fix is never skipped for free
+lookback = 16           # fixes with candidates (~8 min); 8 left one detour lock-out per weekday in real data
+
+[passage]
+max_gap_s = 120
+terminal_margin_m = 30
+terminal_radius_m = 500
+terminal_window_s = 900
+
+[distance]
+deadhead_flag_m = 200
+
+[detour]
+# A stop or edge is flagged detour=off_shape when it lies inside a stretch of at least
+# this many consecutive own-label fixes with no candidate on the scheduled shape.
+min_off_shape_fixes = 2
+
+[window]
+# Snapshots are only decoded between (first scheduled time of D - before) and
+# (last scheduled time of D + after). Saves decoding most of folder D+1.
+before_first_sched_s = 7200
+after_last_sched_s = 10800
+
+[monitor]
+healthcheck_url = ""    # parser's own Healthchecks.io check; empty disables pinging. Never log it.
