@@ -119,4 +119,4 @@ Realtime and static GTFS from [Halifax Transit's open data feeds](https://gtfs.h
 
 ## Disclaimer on AI use
 
-AI tools (Claude Opus 5.5, by Anthropic) was used to assist in the learning, development and understanding of the scripts in this repository. This included explaining concepts, drafting, debugging code, and reviewing results. The project's design, decisions and conclusions are the authors' own, and all code was reviewed and tested by the authors.
+AI tools (Claude Opus 5.5, by Anthropic) was used to assist in the learning, development, understanding, and especially documentation of the scripts in this repository. This included explaining concepts, drafting, debugging code, reviewing results, and writing documentation. The project's design, decisions and conclusions are the authors' own, and all code was reviewed and tested by the authors.
