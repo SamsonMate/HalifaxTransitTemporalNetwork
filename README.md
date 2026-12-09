@@ -7,6 +7,8 @@ The repository covers the whole pipeline:
 ```
 Halifax Transit feeds ──► Scrapper ──► Parser ──► GraphCompiler ──► Gephi / Cytoscape / NetworkX
   (GTFS-Realtime)        (archive)   (daily CSVs)  (Parquet link stream)
+                                         │                 │ GEXF
+                                         ├─────────────────┴──► DelayHeatmap ──► animated delay maps, PNG / GIF
                                          │
                                          └──────► DelayAnalysisTools ──► metrics, null models, betweenness
 ```
@@ -21,8 +23,9 @@ Halifax Transit feeds ──► Scrapper ──► Parser ──► GraphCompile
 | [`Parser/`](Parser) | `parser` | Turns one day of raw snapshots into stop passages, delays, a stop-to-stop edge list and alerts |
 | [`GraphCompiler/`](GraphCompiler) | `transitnet` | Compiles the parsed days into one directed temporal multigraph, and exports it for Gephi and Cytoscape |
 | [`DelayAnalysisTools/`](DelayAnalysisTools) | scripts | Computes the delay metrics, randomized null models and time-window betweenness used in the report |
+| [`DelayHeatmap/`](DelayHeatmap) | single HTML page | Interactive map of delay across the network through the day, with PNG and GIF export |
 
-Every package needs **Python 3.11 or newer**. Scrapper, Parser and GraphCompiler each have a `pyproject.toml` and a `tests/` folder (`pip install -e ".[test]"`, then `pytest`).
+Every Python package needs **Python 3.11 or newer**. Scrapper, Parser and GraphCompiler each have a `pyproject.toml` and a `tests/` folder (`pip install -e ".[test]"`, then `pytest`).
 
 ## 1. Scrapper (data collection)
 
@@ -53,6 +56,7 @@ Runs nightly at 05:00 on the same VM, one service day at a time. It matches each
 | File | Contents |
 |---|---|
 | `stop_passages.csv` | one row per bus per stop, with its scheduled time, pass time and delay |
+| `nodes_stops.csv` | one row per stop, with its name and coordinates |
 | `edges_traversals.csv` | one row per stop-to-stop hop, with scheduled and observed runtime and the delay gained on it |
 | `alerts.csv` | the service alerts in effect that day |
 | `parse_report.json` | quality metrics, warnings and detour counts |
@@ -112,6 +116,30 @@ python tfm_betweenness.py
 ```
 
 Stops served only by the detour routes (192, 194, 196, 330A, 330B, 64) are flagged in the outputs.
+
+## 5. DelayHeatmap (interactive delay map)
+
+`DelayHeatmap/Transit_Delay_Heatmap.html` is a self-contained web page for watching delay move through the network over a service day. Open it in any modern browser. It needs no server, install or internet connection, and uses no external libraries. Files are read locally in the browser and never uploaded.
+
+**Loading data.** Drop files onto the page or use *Open files…*. Either of these works:
+- one parsed day from the Parser: `nodes_stops.csv` plus `edges_traversals.csv`, with `alerts.csv` optional;
+- a `.gexf` file from GraphCompiler: a single day, or the average-day profile from `export_daily_profile.py`.
+
+**Two linked maps:**
+
+| Map | What it shows |
+|---|---|
+| Lateness | How late buses are. Each edge fades from the lateness at its start stop to the lateness at its end stop. |
+| Delay added on segment | Delay gained (red) or recovered (blue) on each stop-to-stop segment |
+
+Grey edges had no buses in the current time window. Both maps zoom and pan together, and hovering shows the values for a stop or edge.
+
+**Controls:**
+- **Timeline:** a sliding time window over the 04:00–04:00 service day, with play, step and speed controls, and presets for morning rush, midday, school's out, afternoon rush and evening.
+- **Aggregation:** window length (5 min to 2 h), mean, median or max, a minimum number of traversals, and the colour-scale range.
+- **Layout:** geographic (latitude and longitude), force-directed, or the positions stored in a GEXF file.
+- **Filters:** by route, and by data quality (feed-only times, mixed GPS and feed times, detours and modified trips, flagged traversals). Stops with active service alerts can be highlighted.
+- **Export:** a PNG of the current view, one PNG per preset, or an animated GIF over any time range.
 
 ## Data source
 
