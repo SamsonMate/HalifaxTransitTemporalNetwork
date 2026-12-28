@@ -175,7 +175,7 @@ class FeedFetcher:
         except Exception as e:
             log.error("%s: manifest write failed: %s", self.name, truncate_error(e))
         if self.stats is not None:
-            self.stats.record(self.name, row["status"], row["fetch_utc"])
+            self.stats.record(self.name, row["status"], row["fetch_utc"], row.get("header_ts"))
         self._log_transition(row)
         return row
 

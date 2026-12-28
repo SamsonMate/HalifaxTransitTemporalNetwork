@@ -4,6 +4,7 @@ import logging
 import threading
 from zoneinfo import ZoneInfo
 
+from collector.cli import print_status
 from collector.common import atomic_write, next_local_time
 from collector.heartbeat import FeedStats, Heartbeat, ping
 from collector.manifest import ManifestWriter, read_manifest
@@ -71,6 +72,44 @@ def test_heartbeat_fails_when_feed_never_succeeded(make_cfg):
     hb, post = heartbeat(cfg, stats)
     assert not hb.check_once()[0]
     assert post.calls[0][0].endswith("/fail") and "alerts stale" in post.calls[0][1]
+
+
+def test_heartbeat_fails_when_a_feed_keeps_sending_the_same_snapshot(make_cfg):
+    cfg = make_cfg()
+    stats = FeedStats(cfg.feeds)
+    # Every fetch succeeds, but each feed's own timestamp is an hour old: fine for alerts only.
+    for feed in cfg.feeds:
+        stats.record(feed, "unchanged", NOW - 10, NOW - 3600)
+    stats.record("tripupdates", "saved", NOW - 5, NOW - 20)
+    ok, msg = heartbeat(cfg, stats)[0].check_once()
+    assert not ok
+    assert "vehicles frozen (same snapshot, 3600s old)" in msg
+    assert "tripupdates frozen" not in msg and "alerts frozen" not in msg
+
+
+def test_unchanged_limit_is_configurable_per_feed(make_cfg):
+    feed = {"url": "http://127.0.0.1:9/x", "interval_s": 15}
+    cfg = make_cfg(feeds={"vehicles": {**feed, "max_unchanged_s": 7200}, "tripupdates": feed, "alerts": feed})
+    assert [f.max_unchanged_s for f in cfg.feeds.values()] == [7200, 900, 72 * 3600]
+    stats = FeedStats(cfg.feeds)
+    for name in cfg.feeds:
+        stats.record(name, "unchanged", NOW, NOW - (7200 if name == "vehicles" else 0))
+    hb, _ = heartbeat(cfg, stats)
+    assert hb.check_once()[0]
+    stats.record("vehicles", "unchanged", NOW, NOW - 7201)
+    assert not hb.check_once()[0]
+
+
+def test_status_reports_a_frozen_feed(make_cfg, capsys):
+    cfg = make_cfg()
+    mw = ManifestWriter(cfg.archive_root, TZ)
+    for feed in cfg.feeds:
+        mw.append({"fetch_utc": NOW, "feed": feed, "status": "unchanged", "header_ts": NOW - 60})
+    assert print_status(cfg, NOW + 1) == 0
+    mw.append({"fetch_utc": NOW + 1, "feed": "vehicles", "status": "unchanged", "header_ts": NOW - 901})
+    mw.close()
+    assert print_status(cfg, NOW + 1) == 1
+    assert "vehicles: frozen, same snapshot for 902s" in capsys.readouterr().out
 
 
 def test_heartbeat_fails_on_low_disk(make_cfg):

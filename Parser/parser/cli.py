@@ -101,9 +101,10 @@ def parse_day(archive: Path, d: date, cfg: Config, debug: dict | None = None) ->
     trip_stops = {tid: static.trip_stops(tid) for tid in active}
     trip_stops = {k: v for k, v in trip_stops.items() if v is not None and len(v.seq)}
     noon = noon_minus_12h(d)
-    secs = np.concatenate([v.secs for v in trip_stops.values()]) if trip_stops else np.array([0.0, 86400.0])
-    lo = noon + np.nanmin(secs) - cfg.window.before_first_sched_s
-    hi = noon + np.nanmax(secs) + cfg.window.after_last_sched_s
+    scheds = {tid: sched_utc(d, ts.secs) for tid, ts in trip_stops.items()}
+    all_sched = np.concatenate(list(scheds.values())) if scheds else noon + np.array([0.0, 86400.0])
+    lo = np.nanmin(all_sched) - cfg.window.before_first_sched_s
+    hi = np.nanmax(all_sched) + cfg.window.after_last_sched_s
 
     # Step 1 + Step 5 state: stream trip updates
     tu_snaps = _in_window(list_snapshots(archive, (D, D1), "tripupdates", stats), lo, hi, "tripupdates", stats)
@@ -131,7 +132,7 @@ def parse_day(archive: Path, d: date, cfg: Config, debug: dict | None = None) ->
         info = static.trip_info(tid)
         runs[tid] = RunPlan(
             trip_id=tid, route_id=info["route_id"], direction_id=info["direction_id"], shape_id=info["shape_id"],
-            sched_source="published", seq=ts.seq, stop_ids=ts.stop_ids, sched=sched_utc(d, ts.secs),
+            sched_source="published", seq=ts.seq, stop_ids=ts.stop_ids, sched=scheds[tid],
             d=static.place(info["shape_id"], ts.stop_ids), feed=rf,
         )
     active_set = set(trip_stops)

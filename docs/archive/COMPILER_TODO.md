@@ -1,6 +1,8 @@
 # TODO: build the temporal network compiler
 
-**Spec:** `COMPILER_IMPLEMENTATION.md` is authoritative. This list orders the work and adds the checks; it does not restate the spec. Read the spec fully before task 1.
+> Archived working notes from building `GraphCompiler/`. The checkboxes were never updated. For current usage, see [`GraphCompiler/README.md`](../../GraphCompiler/README.md).
+
+**Spec:** [`COMPILER_IMPLEMENTATION.md`](../../GraphCompiler/COMPILER_IMPLEMENTATION.md) is authoritative. This list orders the work and adds the checks; it does not restate the spec. Read the spec fully before task 1.
 
 **Goal:** turn the parser's daily CSVs into a directed temporal multigraph stored as Parquet, plus a NetworkX loader.
 
@@ -8,8 +10,8 @@
 - **Edge:** one bus traversal from one served stop to the next.
 - **Edge weight:** `delay_delta_s`, the delay incurred on that hop.
 
-**Real test data:** `/home/samson/School/ComplexNetworks/Project/Data/parsed/2026-10-20/` is the **reference day**. Its schema and statistics are already verified, and the spec's *Reference values* table lists the expected counts. More days can be synced by the owner.
-**Code location:** `/home/samson/School/ComplexNetworks/Project/Compiler`, package `transitnet`.
+**Real test data:** `Data/parsed/2026-10-20/` is the **reference day**. Its schema and statistics are already verified, and the spec's *Reference values* table lists the expected counts. More days can be synced by the owner.
+**Code location:** `GraphCompiler/`, package `transitnet`.
 **Targets:** Linux (Kali) and Windows 10. Plain `venv` + `pyproject.toml`.
 
 ## Tasks

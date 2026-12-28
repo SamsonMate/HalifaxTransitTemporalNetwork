@@ -6,14 +6,17 @@ user_agent = "halifax-transit-delay-research/1.0"
 [feeds.vehicles]
 url = "https://gtfs.halifax.ca/realtime/Vehicle/VehiclePositions.pb"
 interval_s = 15
+max_unchanged_s = 900      # alert if the feed's own timestamp is older than this
 
 [feeds.tripupdates]
 url = "https://gtfs.halifax.ca/realtime/TripUpdate/TripUpdates.pb"
 interval_s = 45
+max_unchanged_s = 900
 
 [feeds.alerts]
 url = "https://gtfs.halifax.ca/realtime/Alert/Alerts.pb"
 interval_s = 45
+max_unchanged_s = 259200   # 3 days: alerts can stay the same over a long weekend
 
 [static]
 url = "https://gtfs.halifax.ca/static/google_transit.zip"

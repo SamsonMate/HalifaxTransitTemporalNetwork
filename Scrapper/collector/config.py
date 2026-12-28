@@ -9,6 +9,10 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 DEFAULT_CONFIG_PATH = "/etc/halifax/collector.toml"
+# How old a feed's own header timestamp may get while downloads still succeed. Buses report about
+# every 30 s, but service alerts can stand unchanged over a long weekend.
+MAX_UNCHANGED_S = {"alerts": 72 * 3600.0}
+DEFAULT_MAX_UNCHANGED_S = 900.0
 FEED_NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
@@ -21,6 +25,7 @@ class FeedConfig:
     name: str
     url: str
     interval_s: float
+    max_unchanged_s: float = DEFAULT_MAX_UNCHANGED_S
 
 
 @dataclass(frozen=True)
@@ -65,7 +70,10 @@ def parse_config(data: dict) -> Config:
             interval = float(f["interval_s"])
             if interval <= 0:
                 raise ConfigError(f"feeds.{name}.interval_s must be > 0")
-            feeds[name] = FeedConfig(name=name, url=str(f["url"]), interval_s=interval)
+            max_unchanged = float(f.get("max_unchanged_s", MAX_UNCHANGED_S.get(name, DEFAULT_MAX_UNCHANGED_S)))
+            if not max_unchanged > 0:
+                raise ConfigError(f"feeds.{name}.max_unchanged_s must be > 0")
+            feeds[name] = FeedConfig(name, str(f["url"]), interval, max_unchanged)
 
         static = data.get("static", {})
         monitor = data.get("monitor", {})

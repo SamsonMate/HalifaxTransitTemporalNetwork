@@ -1,0 +1,151 @@
+{
+  "n_shuffles": 100,
+  "seed": 3,
+  "A_timing": {
+    "eta2": {
+      "real": 0.11780078317383548,
+      "null_mean": 0.01411918844795567,
+      "null_sd": 0.0004339018893903318,
+      "z": 238.9517014354583,
+      "p": 0.009900990099009901
+    },
+    "profile_amplitude_s": {
+      "real": 10.904964221930527,
+      "null_mean": 3.9045348033622544,
+      "null_sd": 0.39386570706189705,
+      "z": 17.773645415309375,
+      "p": 0.009900990099009901
+    },
+    "rush_share_of_added_delay": {
+      "real": 0.18115672937806968,
+      "null_mean": 0.14629145324177695,
+      "null_sd": 0.0006054358754535863,
+      "z": 57.5870666900471,
+      "p": 0.009900990099009901
+    },
+    "share_edges_timing_significant_p01": 0.8570891312523505
+  },
+  "B_location": {
+    "eta2": {
+      "real": 0.47272466584572614,
+      "null_mean": 0.018712138138690212,
+      "null_sd": 0.00018169526185949934,
+      "z": 2498.75821229787,
+      "p": 0.009900990099009901
+    },
+    "gini_added_delay": {
+      "real": 0.7638274450468922,
+      "null_mean": 0.5189120952995515,
+      "null_sd": 0.0006409306070437415,
+      "z": 382.12459672818517,
+      "p": 0.009900990099009901
+    },
+    "top5pct_edges_share": {
+      "real": 0.4737049368325962,
+      "null_mean": 0.236080570789144,
+      "null_sd": 0.000698073147123718,
+      "z": 340.4003821412408,
+      "p": 0.009900990099009901
+    },
+    "share_edges_hotspot_p01": 0.2515983452425724,
+    "share_edges_coldspot_z_below_-3": 0.4381346370816096
+  },
+  "C_days": {
+    "edge_day_to_day_variance": {
+      "day_to_day_variance_real": 0.8741957327407225,
+      "null_mean": 0.041790705983440785,
+      "null_sd": 0.010040813471091377,
+      "z": 82.90215022456783
+    },
+    "stop_day_to_day_variance": {
+      "day_to_day_variance_real": 3451.2499003910066,
+      "null_mean": 23.978726763285017,
+      "null_sd": 1.5962490304851107,
+      "z": 2147.07799859158
+    },
+    "most_unusual_high": [
+      {
+        "day": "2026-11-05",
+        "weekday": "Thursday",
+        "stop_mean_delay_s": 339.72,
+        "stop_null_mean_s": 169.32,
+        "stop_z_mean": 213.09,
+        "edge_z_mean": 17.8
+      },
+      {
+        "day": "2026-10-29",
+        "weekday": "Thursday",
+        "stop_mean_delay_s": 267.84,
+        "stop_null_mean_s": 173.41,
+        "stop_z_mean": 122.25,
+        "edge_z_mean": 8.83
+      },
+      {
+        "day": "2026-10-21",
+        "weekday": "Wednesday",
+        "stop_mean_delay_s": 248.39,
+        "stop_null_mean_s": 175.16,
+        "stop_z_mean": 98.62,
+        "edge_z_mean": 8.22
+      },
+      {
+        "day": "2026-11-03",
+        "weekday": "Tuesday",
+        "stop_mean_delay_s": 237.89,
+        "stop_null_mean_s": 172.36,
+        "stop_z_mean": 81.41,
+        "edge_z_mean": 8.47
+      },
+      {
+        "day": "2026-10-28",
+        "weekday": "Wednesday",
+        "stop_mean_delay_s": 231.31,
+        "stop_null_mean_s": 172.58,
+        "stop_z_mean": 68.77,
+        "edge_z_mean": 7.74
+      }
+    ],
+    "most_unusual_low": [
+      {
+        "day": "2026-11-11",
+        "weekday": "Wednesday",
+        "stop_mean_delay_s": 70.79,
+        "stop_null_mean_s": 166.1,
+        "stop_z_mean": -95.19,
+        "edge_z_mean": -4.34
+      },
+      {
+        "day": "2026-11-09",
+        "weekday": "Monday",
+        "stop_mean_delay_s": 93.54,
+        "stop_null_mean_s": 172.83,
+        "stop_z_mean": -91.35,
+        "edge_z_mean": -14.14
+      },
+      {
+        "day": "2026-10-23",
+        "weekday": "Friday",
+        "stop_mean_delay_s": 113.39,
+        "stop_null_mean_s": 172.13,
+        "stop_z_mean": -70.72,
+        "edge_z_mean": -9.51
+      },
+      {
+        "day": "2026-11-14",
+        "weekday": "Saturday",
+        "stop_mean_delay_s": 102.12,
+        "stop_null_mean_s": 160.0,
+        "stop_z_mean": -66.24,
+        "edge_z_mean": 2.19
+      },
+      {
+        "day": "2026-11-13",
+        "weekday": "Friday",
+        "stop_mean_delay_s": 113.65,
+        "stop_null_mean_s": 173.01,
+        "stop_z_mean": -65.51,
+        "edge_z_mean": -12.77
+      }
+    ]
+  }
+}

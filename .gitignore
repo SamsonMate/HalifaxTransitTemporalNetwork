@@ -3,3 +3,5 @@ Data/*
 !Data/static/
 # Collector runtime output
 Scrapper/archive/
+# Analysis cache (cleaned tables, rebuilt by tfm_load.py)
+DelayAnalysisTools/cache/

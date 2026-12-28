@@ -63,8 +63,8 @@ Check at startup and daily at 03:30 local, in a fourth thread. Download to `.tmp
 ## Monitoring (`heartbeat.py`)
 
 - **Healthchecks.io.** The ping URL lives in the config and must never be logged. Every 5 minutes:
-  - If each realtime feed recorded at least one `saved` or `unchanged` fetch in the last 5 minutes, and free disk is ≥ 2 GB, `POST <url>` with a one-line status.
-  - Otherwise, `POST <url>/fail` with the reason: which feed is stale, or the free space.
+  - If each realtime feed recorded at least one `saved` or `unchanged` fetch in the last 5 minutes, no feed's `header_ts` is older than its `max_unchanged_s`, and free disk is ≥ 2 GB, `POST <url>` with a one-line status.
+  - Otherwise, `POST <url>/fail` with the reason: which feed is stale (no successful fetch) or frozen (it answers, but keeps sending the same snapshot), or the free space.
 
   The owner sets the check to period 5 min, grace 10 min.
 - **Daily log line** at local midnight, for the day just ended: per feed, the count of each `status`, bytes saved, and free disk space.
@@ -94,14 +94,17 @@ user_agent = "halifax-transit-delay-research/1.0"
 [feeds.vehicles]
 url = "https://gtfs.halifax.ca/realtime/Vehicle/VehiclePositions.pb"
 interval_s = 15
+max_unchanged_s = 900      # alert if the feed's own timestamp is older than this
 
 [feeds.tripupdates]
 url = "https://gtfs.halifax.ca/realtime/TripUpdate/TripUpdates.pb"
 interval_s = 45
+max_unchanged_s = 900
 
 [feeds.alerts]
 url = "https://gtfs.halifax.ca/realtime/Alert/Alerts.pb"
 interval_s = 45
+max_unchanged_s = 259200   # 3 days: alerts can stay the same over a long weekend
 
 [static]
 url = "https://gtfs.halifax.ca/static/google_transit.zip"

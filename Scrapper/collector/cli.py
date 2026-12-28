@@ -89,7 +89,7 @@ def print_status(cfg: Config, now: float | None = None) -> int:
     summary = summarize(read_manifest(cfg.archive_root / today / MANIFEST_NAME))
     print(f"archive {cfg.archive_root}  today {today} ({cfg.timezone})")
     print(f"{'feed':<12} {'last success (UTC)':<21} {'age':>7}  {'last status':<11} {'saved':>6} {'unchgd':>6} {'failed':>6}")
-    healthy = True
+    healthy, frozen = True, []
     for name in cfg.feeds:
         s = summary.get(name)
         if s is None:
@@ -103,9 +103,15 @@ def print_status(cfg: Config, now: float | None = None) -> int:
             when = datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             age = f"{now - ts:.0f}s"
             healthy &= now - ts <= cfg.monitor_period_s
+            header_age = now - int(s["last_ok"]["header_ts"] or now)
+            if header_age > cfg.feeds[name].max_unchanged_s:
+                healthy = False
+                frozen.append(f"{name}: frozen, same snapshot for {header_age:.0f}s")
         else:
             when, age, healthy = "-", "-", False
         print(f"{name:<12} {when:<21} {age:>7}  {s['last']['status']:<11} {c['saved']:>6} {c['unchanged']:>6} {failed:>6}")
+    for line in frozen:
+        print(line)
     try:
         free = fmt_gb(free_bytes(cfg.archive_root))
     except OSError as e:

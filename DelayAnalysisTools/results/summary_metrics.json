@@ -1,0 +1,123 @@
+{
+  "days": [
+    "2026-10-21",
+    "2026-11-20"
+  ],
+  "n_days": 31,
+  "network": {
+    "edge_traversals": 3584177,
+    "stop_passages": 3751194,
+    "edges_observed": 2684,
+    "stops_observed": 2343,
+    "edge_excess_mean_s": 4.113731827418121,
+    "edge_excess_median_s": -4.0,
+    "edge_excess_mode_min": 0.0,
+    "node_delay_mean_s": 170.81717901020315,
+    "node_delay_median_s": 79.0,
+    "node_delay_mode_min": -0.0,
+    "node_share_late_5min": 0.20013041181021296,
+    "node_share_early_1min": 0.1445433107431927,
+    "edge_total_excess_per_avg_day_h": 132.11776881720428,
+    "edge_total_added_late_per_avg_day_h": 476.88112007168456,
+    "node_total_delay_per_avg_day_h": 5741.652123655914,
+    "node_total_late_per_avg_day_h": 6568.127007168459
+  },
+  "bursts": {
+    "definition": "stop x 15-min bin x day whose mean delay is >= 5 min and >= 3 robust SD above that stop's median for that bin over the 31 days (>= 8 days observed)",
+    "stop_bursts_total": 106781,
+    "stop_bin_days_eligible": 2550944,
+    "network_burst_windows": 84,
+    "bursts_per_day": {
+      "2026-10-21": 4861,
+      "2026-10-22": 4665,
+      "2026-10-23": 2280,
+      "2026-10-24": 3050,
+      "2026-10-25": 2538,
+      "2026-10-26": 2826,
+      "2026-10-27": 5115,
+      "2026-10-28": 4799,
+      "2026-10-29": 6892,
+      "2026-10-30": 3222,
+      "2026-10-31": 3993,
+      "2026-11-01": 2076,
+      "2026-11-02": 2701,
+      "2026-11-03": 6464,
+      "2026-11-04": 4516,
+      "2026-11-05": 10289,
+      "2026-11-06": 3592,
+      "2026-11-07": 2975,
+      "2026-11-08": 2293,
+      "2026-11-09": 1439,
+      "2026-11-10": 1669,
+      "2026-11-11": 1297,
+      "2026-11-12": 2242,
+      "2026-11-13": 2553,
+      "2026-11-14": 1745,
+      "2026-11-15": 2279,
+      "2026-11-16": 4212,
+      "2026-11-17": 3717,
+      "2026-11-18": 2010,
+      "2026-11-19": 2274,
+      "2026-11-20": 2197
+    },
+    "avg_day_peak_bins": [
+      {
+        "clock": "17:15",
+        "avg_day_mean_s": 332.4
+      },
+      {
+        "clock": "16:45",
+        "avg_day_mean_s": 330.1
+      },
+      {
+        "clock": "17:00",
+        "avg_day_mean_s": 322.4
+      },
+      {
+        "clock": "16:30",
+        "avg_day_mean_s": 308.5
+      },
+      {
+        "clock": "17:45",
+        "avg_day_mean_s": 296.0
+      }
+    ],
+    "avg_day_sharpest_rises": [
+      {
+        "clock": "16:15",
+        "rise_from_prev_s": 36.1,
+        "avg_day_mean_s": 291.6
+      },
+      {
+        "clock": "07:45",
+        "rise_from_prev_s": 36.0,
+        "avg_day_mean_s": 147.8
+      },
+      {
+        "clock": "15:45",
+        "rise_from_prev_s": 25.0,
+        "avg_day_mean_s": 246.2
+      },
+      {
+        "clock": "08:30",
+        "rise_from_prev_s": 23.2,
+        "avg_day_mean_s": 215.1
+      },
+      {
+        "clock": "15:15",
+        "rise_from_prev_s": 23.0,
+        "avg_day_mean_s": 210.8
+      }
+    ]
+  },
+  "spread": {
+    "definition": "origin event = edge traversal adding >= 120s; spread = stops downstream on the same trip until less than half of the added delay remains",
+    "origin_events": 72174,
+    "origin_events_per_avg_day": 2328.1935483870966,
+    "share_of_traversals_that_are_origins": 0.020136840340195254,
+    "mean_spread_stops": 13.411727214786488,
+    "median_spread_stops": 8.0,
+    "share_persist_to_trip_end": 0.6915648294399646,
+    "median_share_retained_at_trip_end": 1.0
+  }
+}

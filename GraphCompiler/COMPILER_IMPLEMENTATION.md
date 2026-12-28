@@ -6,7 +6,7 @@ You are implementing a compiler that turns the parser's per-day CSV outputs into
 - **Edges** are individual bus traversals from one stop to the next served stop on a trip.
 - Each edge exists at its own time, and is **weighted by the delay incurred on that traversal**.
 
-It runs on demand on the owner's Linux laptop (Kali) **and** Windows 10 PC. Code lives in `/home/samson/School/ComplexNetworks/Project/Compiler`, package `transitnet`, installed into a plain `venv` from `pyproject.toml` (the same setup as the parser). It must work identically on both OSes:
+It runs on demand on the owner's Linux laptop (Kali) **and** Windows 10 PC. Code lives in `GraphCompiler/`, package `transitnet`, installed into a plain `venv` from `pyproject.toml` (the same setup as the parser). It must work identically on both OSes:
 
 - `pathlib` only, with no shell calls and no hard-coded separators.
 - `tzdata` is required, since Windows has no time-zone database.
@@ -29,7 +29,7 @@ It runs on demand on the owner's Linux laptop (Kali) **and** Windows 10 PC. Code
   edges_traversals.csv   nodes_stops.csv   stop_passages.csv   alerts.csv   parse_report.json
 ```
 
-Default `parsed_root`: `/home/samson/School/ComplexNetworks/Project/Data/parsed`.
+Default `parsed_root`: `../Data/parsed`, relative to `GraphCompiler/`.
 
 Required columns:
 
@@ -183,8 +183,8 @@ python -m transitnet info    # days, events, nodes, flag counts, date range, siz
 `compiler.toml` (all paths overridable on the CLI):
 
 ```toml
-parsed_root  = "/home/samson/School/ComplexNetworks/Project/Data/parsed"
-network_root = "/home/samson/School/ComplexNetworks/Project/Data/network"
+parsed_root  = "../Data/parsed"
+network_root = "../Data/network"
 start_date   = "2026-10-21"
 timezone     = "America/Halifax"
 holidays     = ["2026-11-11"]   # Remembrance Day

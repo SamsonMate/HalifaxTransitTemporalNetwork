@@ -102,7 +102,7 @@ systemctl start halifax-collector && sleep 600
 sudo -u halifax /opt/halifax/venv/bin/python -m collector status --config /etc/halifax/collector.toml
 ```
 
-Then run the parser's `run` on today's folder. `status` exits 1 if any feed has had no success within the last `period_s`.
+Then run the parser's `run` on today's folder. `status` exits 1 if any feed has had no success within the last `period_s`, or keeps returning a snapshot older than its `max_unchanged_s`.
 
 ## Day-to-day
 

@@ -8,14 +8,19 @@ A single Azure virtual machine, **CNProjectVM**, records Halifax Transit's publi
 
 - **What it collects:** every bus position every 15 seconds, and every predicted arrival and service alert every 45 seconds. It also takes a daily copy of the published timetable. Data comes from Halifax Regional Municipality's open GTFS and GTFS-Realtime feeds, so no API key or request quota is involved.
 - **What it produces:** compressed daily archives of raw snapshots, about 0.5 GB a day. A separate parser turns them into per-stop delays and a stop-to-stop edge list for a temporal graph.
-- **Where the data goes:** each finished day is uploaded overnight to Azure Blob Storage (`halifaxtransit2390/transit-archive`), then downloaded to a local 8 TB drive for analysis.
+- **Where the data goes:** each finished day is uploaded overnight to Azure Blob Storage (`<storage-account>/transit-archive`), then downloaded to a local 8 TB drive for analysis.
 - **Monitoring:** Healthchecks.io emails an alert if collection stops or the disk runs low.
 
 No data is interpreted on the server. Saving raw snapshots means any bug found later in the analysis can be fixed and the whole month re-processed. A gap in collection, by contrast, can never be filled, so the server is built to keep running through any single failure.
 
 ## Architecture
 
-&#91;embedded content: system architecture · as deployed 15 Oct 2026\]
+```
+Halifax Transit feeds ──► CNProjectVM: collector ──► /data/archive (last 7 days)
+                              │                            │ upload timer, 06:00 (azcopy, managed identity)
+                              ▼                            ▼
+                        Healthchecks.io             Blob Storage (raw/, parsed/, static/) ──► home 8 TB drive
+```
 
 Data only ever flows one way: from Halifax's feeds, through the VM, to Blob Storage, and then home. The collector also sends a heartbeat to Healthchecks.io, which emails you if it stops.
 
@@ -25,12 +30,12 @@ Everything lives in one resource group, **CNPROJECT**, in the **North Central US
 
 | Resource | Name | Key settings |
 | --- | --- | --- |
-| Virtual machine | `CNProjectVM` | Linux, managed by systemd. Admin user `azureuser`, password login. System-assigned managed identity **on**. Size and OS image: confirm on the VM's Overview page (planned: B1s, 1 vCPU, 1 GiB RAM). |
+| Virtual machine | `CNProjectVM` | Linux, managed by systemd. Admin user `<admin-user>`. Allow SSH-key login only (see Security). System-assigned managed identity **on**. Size and OS image: confirm on the VM's Overview page (planned: B1s, 1 vCPU, 1 GiB RAM). |
 | Public IP | (attached to the VM) | Standard SKU, static: the address survives stops and restarts and is released only if the IP resource is deleted |
-| Network security group | (created with the VM) | Inbound SSH (port 22). Recommended: restrict the source to your own IP. |
-| Storage account | `halifaxtransit2390` | StorageV2, Standard\_LRS (locally redundant), Hot tier, TLS 1.2 minimum, public blob access disabled. Created 15 Oct 2026, 16:28 ADT. |
+| Network security group | (created with the VM) | Inbound SSH (port 22). Restrict the source to your own IP address. |
+| Storage account | `<storage-account>` | StorageV2, Standard\_LRS (locally redundant), Hot tier, TLS 1.2 minimum, public blob access disabled. Created 15 Oct 2026, 16:28 ADT. |
 | Blob container | `transit-archive` | Holds the uploaded raw days, parsed outputs and timetable snapshots |
-| Role assignment | Storage Blob Data Contributor | Granted to the VM's managed identity (principal `5347677d-d59e-48d7-a47e-d9032e731700`), scoped to the `transit-archive` container only |
+| Role assignment | Storage Blob Data Contributor | Granted to the VM's managed identity (principal `<identity-principal-id>`), scoped to the `transit-archive` container only |
 
 Outside Azure, there is one **Healthchecks.io** check, with a 5-minute period and 10-minute grace, that receives the collector's heartbeat.
 
@@ -70,15 +75,13 @@ The timetable is saved only when it changes. The current version (`2026_08_Augus
 
 ## Daily schedule
 
-&#91;embedded content: daily schedule · America/Halifax time\]
-
 | Time | Job | What it does |
 | --- | --- | --- |
 | Continuous | Collector | Downloads positions every 15 s; trip updates and alerts every 45 s |
 | Every 5 min | Heartbeat | Pings Healthchecks.io: OK, or failure with a reason |
 | 00:00 | Day rollover | New downloads go to a new date folder. The previous day is now complete. |
 | 03:30 | Timetable check | Downloads the published schedule and saves it only if it changed |
-| 05:00 | Parser (planned, not yet on the VM) | Processes the previous service day. It waits until 05:00 because some trips run past midnight. |
+| 05:00 | Parser | Processes the previous service day. It waits until 05:00 because some trips run past midnight. |
 | 06:00 | Upload and cleanup | Uploads finished days and parsed outputs, then deletes local days older than 7 days that were uploaded |
 
 All times are Halifax local time, which systemd handles across the daylight-saving change on 1 November 2026. That date's folder covers 25 hours.
@@ -94,7 +97,7 @@ The VM keeps only the last week of data. Every finished day is copied to Blob St
 | Blob path | Contents |
 | --- | --- |
 | `raw/YYYY-MM-DD.tar` | One day of raw snapshots plus its `manifest.csv` |
-| `parsed/YYYY-MM-DD/` | Parser outputs for that day, once the parser is deployed |
+| `parsed/YYYY-MM-DD/` | Parser outputs for that day |
 | `static/YYYY-MM-DD_google_transit.zip` | Each distinct timetable version |
 
 **Authentication.** The VM signs in to storage with its **managed identity**: Azure issues it short-lived tokens automatically, so no password, key or token is stored on the server. The identity can read, write and delete blobs, but only in `transit-archive`.
@@ -107,7 +110,7 @@ The VM keeps only the last week of data. Every finished day is copied to Blob St
 
 ```
 azcopy login
-azcopy copy "https://halifaxtransit2390.blob.core.windows.net/transit-archive/raw/*" "/path/to/8TB/halifax/raw/"
+azcopy copy "https://<storage-account>.blob.core.windows.net/transit-archive/raw/*" "/path/to/8TB/halifax/raw/"
 ```
 
 The Azure Portal's container view can also download individual files, which is fine for a few days but slow for the whole month.
@@ -121,11 +124,11 @@ The design goal is that no single failure stops collection, and any gap is both 
 | A download fails: timeout, HTTP error, bad response | Logged in `manifest.csv`. The next download proceeds on schedule. |
 | The collector crashes | systemd restarts it after 5 seconds, with no limit on restarts |
 | The VM reboots | The service and upload timer start automatically on boot |
-| A feed goes stale for 5+ minutes, or free disk drops below 2 GB | The heartbeat pings Healthchecks.io's `/fail` URL and you get an email |
+| A feed goes stale for 5+ minutes, a feed keeps returning the same snapshot past its limit, or free disk drops below 2 GB | The heartbeat pings Healthchecks.io's `/fail` URL and you get an email |
 | The whole VM or network goes down | No pings arrive. After the 5-minute period plus 10-minute grace, Healthchecks.io emails you. |
 | A nightly upload fails | Alert sent. The day is not marked uploaded or deleted, and the upload retries the next night. |
 
-**Heartbeat.** Every 5 minutes the collector checks that each feed had at least one successful download in the last 5 minutes and that the disk has room. It then pings Healthchecks.io: a normal ping if all is well, `/fail` with the reason if not. The ping URL is kept only in the config file and is never logged.
+**Heartbeat.** Every 5 minutes the collector checks that each feed had at least one successful download in the last 5 minutes, that each feed's snapshot isn't older than its `max_unchanged_s` limit, and that the disk has room. It then pings Healthchecks.io: a normal ping if all is well, `/fail` with the reason if not. The ping URL is kept only in the config file and is never logged.
 
 **Logs.** The collector writes to the systemd journal (`journalctl -u halifax-collector`). It logs one summary line per day with each feed's download counts by status and the free disk space.
 
@@ -139,7 +142,13 @@ The server holds only public data, so the main risks are someone taking over the
 - **No stored storage credentials.** Uploads use the VM's managed identity, which can read, write and delete blobs in one container. It cannot delete the storage account or touch other resources, but it could delete the uploaded data. Turn on blob soft delete (see Storage, transfer and retention) and keep home copies current.
 - **Private storage.** Public blob access is disabled and TLS 1.2 is required.
 - **Secrets.** The Healthchecks.io ping URL is the only secret. It lives in `/etc/halifax/collector.toml` and is never logged.
-- **SSH (to do).** Login is by password, and port 22 is open to the internet by default, which draws constant automated login attempts. Use a long, unique password, and set the SSH rule's **Source** to **My IP address** on the VM's Networking page. Switching to SSH-key login would be stronger. The collector itself never needs SSH.
+- **SSH: keys only, from your own IP only.** An open port 22 draws constant automated login attempts, so don't use password login:
+  1. On your own computer, create a key with `ssh-keygen -t ed25519`, then install it with `ssh-copy-id <admin-user>@<vm-public-ip>` (or the VM's **Help → Reset password → Add SSH public key** page).
+  2. Check that key login works in a second terminal before you close the first.
+  3. On the VM, create `/etc/ssh/sshd_config.d/00-keys-only.conf` containing `PasswordAuthentication no` and `KbdInteractiveAuthentication no`. Then run `sudo sshd -t && sudo systemctl reload ssh`.
+  4. On the VM's Networking page, set the port 22 rule's **Source** to **My IP address**. Update it if your home IP changes.
+
+  The collector itself never needs SSH.
 
 ## Data volumes and cost
 
@@ -178,7 +187,7 @@ The lesson for the report is that setup scripts should stop at the first failed 
 
 ## Operations cheat sheet
 
-Log in with `ssh azureuser@52.162.213.77` (password). Commands marked with `$SVC_USER` need this first: `cd ~/Scrapper && SVC_USER=$(grep -h '^User=' deploy/halifax-collector.service | cut -d= -f2)`.
+Log in with `ssh <admin-user>@<vm-public-ip>`, using your SSH key. Commands marked with `$SVC_USER` need this first: `cd ~/Scrapper && SVC_USER=$(grep -h '^User=' deploy/halifax-collector.service | cut -d= -f2)`.
 
 | Task | Command |
 | --- | --- |
@@ -193,7 +202,7 @@ Log in with `ssh azureuser@52.162.213.77` (password). Commands marked with `$SVC
 | Next upload time | `systemctl list-timers \| grep halifax` |
 | Run the upload now | `sudo systemctl start halifax-upload.service`, then `journalctl -u halifax-upload --no-pager \| tail` |
 | Which days are uploaded | `ls /data/archive/*/.uploaded` |
-| Test storage access | `sudo -u "$SVC_USER" env AZCOPY_AUTO_LOGIN_TYPE=MSI azcopy list "https://halifaxtransit2390.blob.core.windows.net/transit-archive"` |
+| Test storage access | `sudo -u "$SVC_USER" env AZCOPY_AUTO_LOGIN_TYPE=MSI azcopy list "https://<storage-account>.blob.core.windows.net/transit-archive"` |
 | Stop collecting (end of project) | `sudo systemctl disable --now halifax-collector`, then after midnight run the upload (it only uploads finished days), check that the last day has its .uploaded marker, and stop the VM in the portal |
 
 After changing code in `~/Scrapper`, copy it into place, **reinstall the package**, and restart. The collector was installed from `pyproject.toml` as a regular package, so the service may run the installed copy rather than the files in `/opt/halifax`:
@@ -226,6 +235,6 @@ sudo systemctl restart halifax-collector
 - [ ] The collector code behaves as specified: intervals, deduplication, validation. These sections describe the design spec, and the code was written separately.
 - [ ] The Healthchecks.io check is green and the test alert email arrived
 - [ ] The first nightly upload (`raw/2026-10-15.tar`) appeared on 16 October after 06:00
-- [ ] SSH restricted to your IP, and blob soft delete turned on
-- [ ] The parser is deployed and its 05:00 timer enabled (not yet set up on the VM)
+- [ ] SSH limited to keys and to your IP, and blob soft delete turned on
+- [x] The parser is deployed and its 05:00 timer enabled
 - [ ] Collection end date, and that the VM was stopped afterwards

@@ -3,7 +3,7 @@
 # With no arguments it does all three. Output: <network_root>/Graphs/
 set -euo pipefail
 
-NET="${NET:-$HOME/School/ComplexNetworks/Project/Data/network}"   # = network_root in compiler.toml
+NET="${NET:-../Data/network}"   # = network_root in compiler.toml
 PY="${PY:-.venv/bin/python}"
 WHAT=("$@"); [ ${#WHAT[@]} -eq 0 ] && WHAT=(days weeks profile)
 

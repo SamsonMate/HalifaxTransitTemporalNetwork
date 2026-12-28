@@ -21,35 +21,38 @@ SUMMARY_DELAY_S = 90
 
 
 class FeedStats:
-    """In-memory last-success times, updated by the fetch threads."""
+    """In-memory last-success and feed-header times, updated by the fetch threads."""
 
     def __init__(self, feeds, now: Callable[[], float] = time.time):
         self._lock = threading.Lock()
         self._last_ok: dict[str, float | None] = {f: None for f in feeds}
         self._last_status: dict[str, str | None] = {f: None for f in feeds}
+        self._header_ts: dict[str, float | None] = {f: None for f in feeds}
         self.started = now()
 
-    def record(self, feed: str, status: str, when: float) -> None:
+    def record(self, feed: str, status: str, when: float, header_ts: float | None = None) -> None:
         with self._lock:
             self._last_status[feed] = status
             if status in OK_STATUSES:
                 self._last_ok[feed] = when
+                self._header_ts[feed] = header_ts
 
-    def snapshot(self) -> dict[str, tuple[float | None, str | None]]:
+    def snapshot(self) -> dict[str, tuple[float | None, str | None, float | None]]:
         with self._lock:
-            return {f: (self._last_ok[f], self._last_status[f]) for f in self._last_ok}
+            return {f: (self._last_ok[f], self._last_status[f], self._header_ts[f]) for f in self._last_ok}
 
 
 def evaluate(
-    snapshot: dict[str, tuple[float | None, str | None]],
+    snapshot: dict[str, tuple[float | None, str | None, float | None]],
     now: float,
     window_s: float,
     free: int | None,
     min_free: int,
+    max_unchanged: dict[str, float],
 ) -> tuple[bool, str]:
     """Return (healthy, one-line status)."""
     problems, parts = [], []
-    for feed, (last_ok, last_status) in sorted(snapshot.items()):
+    for feed, (last_ok, last_status, header_ts) in sorted(snapshot.items()):
         if last_ok is None:
             problems.append(f"{feed} stale (no success yet, last={last_status})")
             parts.append(f"{feed}:never")
@@ -58,6 +61,8 @@ def evaluate(
         parts.append(f"{feed}:{age:.0f}s")
         if age > window_s:
             problems.append(f"{feed} stale ({age:.0f}s since last success, last={last_status})")
+        elif header_ts and now - header_ts > max_unchanged[feed]:
+            problems.append(f"{feed} frozen (same snapshot, {now - header_ts:.0f}s old)")
     if free is None:
         problems.append("free disk unknown")
         parts.append("free:?")
@@ -103,7 +108,12 @@ class Heartbeat:
         except OSError:
             free = None
         ok, msg = evaluate(
-            self.stats.snapshot(), self.now(), self.cfg.monitor_period_s, free, self.cfg.min_free_bytes
+            self.stats.snapshot(),
+            self.now(),
+            self.cfg.monitor_period_s,
+            free,
+            self.cfg.min_free_bytes,
+            {f.name: f.max_unchanged_s for f in self.cfg.feeds.values()},
         )
         (log.info if ok else log.warning)("heartbeat %s", msg)
         if self.cfg.healthcheck_url:

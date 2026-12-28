@@ -8,13 +8,13 @@ import math
 import re
 import zipfile
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from .io import Projection, gtfs_date, noon_minus_12h
+from .io import TZ, Projection, gtfs_date, noon_minus_12h
 
 log = logging.getLogger(__name__)
 
@@ -226,8 +226,21 @@ def secs_of(hms: str) -> int:
 
 
 def sched_utc(d: date, secs) -> np.ndarray | int:
-    """Scheduled UTC epoch for GTFS times on service date ``d`` (noon-minus-12h rule)."""
+    """Scheduled UTC epoch for the GTFS times of one trip on service date ``d``.
+
+    Noon-minus-12h rule, plus an hour for trips that start at or after 01:00 on the night
+    the clocks go back: observed delays (~ +3550 s) show they run by the new wall clock, so 25:30 is the
+    second 01:30. The whole trip shifts together, which keeps its runtimes intact.
+    """
     base = noon_minus_12h(d)
+    first = secs if np.isscalar(secs) else np.min(secs, initial=np.inf, where=~np.isnan(secs))
+    if 86400 <= first < np.inf:
+        midnight = datetime(d.year, d.month, d.day)
+        noon, start = (
+            (midnight + timedelta(seconds=float(s))).replace(tzinfo=TZ, fold=1).utcoffset() for s in (43200, first)
+        )
+        # shortcut: only the autumn change is handled, add spring once there is data to check it against
+        base += max(0, int((noon - start).total_seconds()))
     if np.isscalar(secs):
         return base + int(secs)
     return base + np.asarray(secs, dtype=float)

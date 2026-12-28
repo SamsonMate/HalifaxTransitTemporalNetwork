@@ -111,7 +111,7 @@ deploy/  halifax-parser.service  halifax-parser.timer
 ### Static step (`static.py`)
 
 1. **Active runs for `D`:** a `calendar.txt` service with `D`'s weekday flag set and `start_date ≤ D ≤ end_date`; `calendar_dates.txt` `exception_type` 1 adds, 2 removes.
-2. **Scheduled time:** `sched_utc = epoch(D 12:00 America/Halifax) − 43200 + secs(arrival_time)`. This is the GTFS noon-minus-12h rule, and it is correct across DST (DST ends 2026-11-01).
+2. **Scheduled time:** `sched_utc = epoch(D 12:00 America/Halifax) − 43200 + secs(arrival_time)`. This is the GTFS noon-minus-12h rule, and it is correct for daytime trips across DST (DST ends 2026-11-01). Trips after 01:00 on the night of the change need the adjustment in `README.md`, difference 7.
 3. **Shapes to metres:** `x = (lon − lon0)·111320·cos(lat0)`, `y = (lat − lat0)·110540`. Per shape, store the points `P`, the segment vectors, and the cumulative length `L`.
 4. **Candidates** of a point on a shape: project it onto every segment (clamp `t` to [0, 1]). Keep segments within the radius, split them into runs of consecutive segment indices, and take each run's closest point as `(along, off)`. Keep the best `max_candidates` by `off`. Vectorise this over segments.
 5. **Stop positions:** for each distinct (`shape_id`, ordered stop list), with `stop_radius_m` candidates per stop, pick one candidate per stop by DP. Positions must be non-decreasing in stop order, minimising the total `off`. A stop with no candidates is `unplaceable`: it gets no GPS passage, and the fallback still applies. Cache the result per pattern. Output: `d_stop[seq]`.

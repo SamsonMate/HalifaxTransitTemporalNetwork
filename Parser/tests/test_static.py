@@ -60,6 +60,24 @@ def test_sched_utc_noon_minus_12h_on_dst_end_day():
     assert sched_utc(date(2026, 10, 31), secs) == datetime(2026, 10, 31, 15, 0, tzinfo=timezone.utc).timestamp()
 
 
+def test_sched_utc_after_clocks_go_back_uses_new_wall_clock():
+    d = date(2026, 10, 31)  # clocks go back at 02:00 ADT (05:00Z) that night
+
+    def z(h, m):
+        return datetime(2026, 11, 1, h, m, tzinfo=timezone.utc).timestamp()
+
+    # A trip starting at 25:00 or later runs by the new clock: 25:30 is the second 01:30 (AST).
+    late = np.array([secs_of("25:30:00"), np.nan, secs_of("26:10:00")])
+    got = sched_utc(d, late)
+    assert got[0] == z(5, 30) and np.isnan(got[1]) and got[2] == z(6, 10)
+    # A trip already under way at 01:00 keeps its elapsed times, with no hour-long jump.
+    under_way = np.array([secs_of("24:50:00"), secs_of("25:20:00")], dtype=float)
+    assert sched_utc(d, under_way).tolist() == [z(3, 50), z(4, 20)]
+    # Ordinary nights are unchanged, and so is a trip with no times at all.
+    assert sched_utc(date(2026, 10, 30), late)[0] == z(4, 30) - 86400
+    assert np.isnan(sched_utc(d, np.array([np.nan]))).all()
+
+
 def test_leading_space_and_hours_past_24_parse():
     assert secs_of(" 5:49:00") == 5 * 3600 + 49 * 60
     v = parse_hms(pd.Series([" 5:49:00", "26:01:30", "", "bad"]))

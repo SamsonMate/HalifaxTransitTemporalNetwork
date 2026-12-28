@@ -1,8 +1,9 @@
 # Halifax Transit temporal network compiler configuration.
-# On Windows, point the two roots at your local copies (forward slashes work), or pass --config.
+# The two roots are relative to the folder you run from (GraphCompiler/). If your data is elsewhere,
+# change them (forward slashes work on Windows), or keep your own file and pass --config.
 
-parsed_root  = "/home/samson/School/ComplexNetworks/Project/Data/parsed"
-network_root = "/home/samson/School/ComplexNetworks/Project/Data/network"
+parsed_root  = "../Data/parsed"
+network_root = "../Data/network"
 start_date   = "2026-10-21"
 timezone     = "America/Halifax"
 holidays     = ["2026-11-11"]   # Remembrance Day

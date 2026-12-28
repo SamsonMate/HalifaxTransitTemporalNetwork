@@ -60,6 +60,16 @@ behaviour failing.
    The feed carries no detour geometry (`v…` shapes are neither in the static zip nor in
    the realtime feed), so the detour route itself is not reconstructed.
 
+7. **Trips after 01:00 on the night the clocks go back are scheduled by the new wall clock.**
+   The spec's noon-minus-12h rule alone puts them an hour early, so on service day
+   2026-10-31 their delays read about +3,550 s. A trip whose first scheduled time falls at
+   25:00 or later that night now gets one hour added to all its `sched_utc` values. A trip
+   already under way at 01:00 is left alone. Runtimes don't change, because the whole trip
+   moves together. `feed_sched_utc`, the feed's own scheduled time, is not adjusted, so it
+   can be used to check the result. Files parsed before this change keep the old offset
+   until the day is re-parsed with `--force`. The spring change isn't handled, because no
+   data covers it.
+
 Other additions: a `[window]` config section, which limits decoding to the hours around
 D's schedule; a `notify-fail` command for systemd's `ExecStopPost`; and
 `parse_report.json` also records warnings, peak RSS and a `detours` section of counts.

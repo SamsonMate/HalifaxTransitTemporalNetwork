@@ -7,11 +7,12 @@ Node delay  = delay_s at a stop passage (observed pass time - scheduled time).
 Time of day is local Halifax time on a 04:00-04:00 service day, stored as seconds
 since 04:00 ("sod"), matching the 0400-0400 delay heatmap GIF.
 """
+import os
 from pathlib import Path
 import numpy as np
 import pandas as pd
 
-PARSED = Path(r"D:\Projects\School\ComplexNetworks\Data\parsed")
+PARSED = Path(os.environ.get("PARSED_ROOT") or Path(__file__).resolve().parents[1] / "Data" / "parsed")
 CACHE = Path(__file__).with_name("cache")
 DAYS = [d.strftime("%Y-%m-%d") for d in pd.date_range("2026-10-21", "2026-11-20")]
 DAY_START_H = 4
@@ -29,8 +30,11 @@ STR_DTYPES = {"trip_id": str, "route_id": str, "detour": str, "sched_source": st
 MAX_EDGE_EXCESS = 1800   # |runtime excess| above 30 min treated as bad data
 MAX_NODE_DELAY = 3600    # |stop delay| above 60 min treated as bad data
 
-# DST ended 02:00 on 2026-11-01. Passages after 01:00 local on the 2026-10-31 service day carry a
-# one-hour schedule offset in the parser output (delays read ~ +3550 s), so that tail is dropped.
+# DST ended 02:00 on 2026-11-01. In the parsed files behind the published results, passages after
+# 01:00 local on the 2026-10-31 service day carry a one-hour schedule offset (delays read ~ +3550 s),
+# so that tail is dropped. The parser now corrects the offset (Parser/README.md, difference 7), but
+# older files keep it until re-parsed, and the published numbers were computed with this cut.
+# Remove it only after re-parsing that day, and then recompute every result.
 DST_DAY, DST_CUT_SOD = "2026-10-31", (25 - DAY_START_H) * 3600
 
 # Routes under an all-day construction detour alert for most of the period (compile_report.json).

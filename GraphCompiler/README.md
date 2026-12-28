@@ -27,7 +27,8 @@ py -m venv .venv && .venv\Scripts\pip install -e .
 
 For the tests, add the extras: `pip install -e ".[test]"`.
 
-Then edit `compiler.toml` so `parsed_root` and `network_root` point at your folders. On Windows,
+By default `compiler.toml` reads `../Data/parsed` and writes `../Data/network`, relative to this
+folder. If your data is elsewhere, edit `parsed_root` and `network_root` there. On Windows,
 use forward slashes (`"C:/Users/me/Data/parsed"`) or doubled backslashes. You can also keep
 several config files and pick one with `--config`.
 
@@ -83,7 +84,7 @@ and no coordinates.
 ```python
 from transitnet.load import load_events, load_nodes, to_multidigraph, by_trip
 
-NET = "/home/samson/School/ComplexNetworks/Project/Data/network"
+NET = "../Data/network"   # your network_root
 ```
 
 `load_events(NET, start=, end=, dates=, day_types=, routes=, quality=, drop_flags=, columns=)`

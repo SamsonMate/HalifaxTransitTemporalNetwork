@@ -16,8 +16,8 @@ class ConfigError(ValueError):
 
 @dataclass(frozen=True)
 class Config:
-    parsed_root: Path = Path("/home/samson/School/ComplexNetworks/Project/Data/parsed")
-    network_root: Path = Path("/home/samson/School/ComplexNetworks/Project/Data/network")
+    parsed_root: Path = Path("../Data/parsed")
+    network_root: Path = Path("../Data/network")
     start_date: date = date(2026, 10, 21)
     timezone: str = "America/Halifax"
     holidays: tuple[date, ...] = (date(2026, 11, 11),)
