@@ -165,6 +165,13 @@ Grey edges had no buses in the current time window. Both maps zoom and pan toget
 
 Realtime and static GTFS from [Halifax Transit's open data feeds](https://gtfs.halifax.ca/). The collector identifies itself with a generic research User-Agent and polls well within the feeds' normal load.
 
-## Disclaimer on AI use
+## Who did what
 
-AI tools (Claude Opus 5.5, by Anthropic) were used to assist in the learning, development, understanding, and especially documentation of the scripts in this repository. This included explaining concepts, drafting, debugging code, reviewing results, and writing documentation. The project's design, decisions and conclusions are the authors' own, and all code was reviewed and tested by the authors.
+This was a 2-person project.
+
+| Person | Work |
+|---|---|
+| Samson Mate | Collector, parser, network builder, heatmap and delay analysis |
+| Teammate | Research, report writing, the presentation and delay analysis |
+
+AI (Claude) assisted throughout with programming, proofreading and help. The project's design, decisions and conclusions are our own. I went through all of the code to make sure I understand it.
